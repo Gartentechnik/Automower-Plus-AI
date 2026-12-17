@@ -1,1 +1,561 @@
 
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101812">
+<meta name="description" content="Automower+ AI – intelligente Mähroboter-Steuerung">
+<title>Automower+ AI</title>
+
+<style>
+:root {
+  --bg: #0c110e;
+  --panel: #171f19;
+  --panel2: #202b22;
+  --green: #8bd63e;
+  --green2: #b4f56b;
+  --text: #f4f7f2;
+  --muted: #91a092;
+  --border: #2b382d;
+  --red: #ff6262;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.app {
+  max-width: 650px;
+  margin: auto;
+  padding: 20px 17px 100px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 27px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: linear-gradient(145deg,#b6f56c,#438e20);
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+}
+
+.brand h1 {
+  font-size: 21px;
+  margin: 0;
+}
+
+.brand small {
+  color: var(--muted);
+}
+
+.avatar {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: var(--panel2);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  font-size: 20px;
+}
+
+.greeting {
+  margin-bottom: 23px;
+}
+
+.greeting small {
+  color: var(--green);
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.greeting h2 {
+  font-size: 27px;
+  margin: 8px 0;
+}
+
+.greeting p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  padding: 19px;
+  margin-bottom: 15px;
+}
+
+.status-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--green2);
+  font-size: 13px;
+}
+
+.dot {
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 12px var(--green);
+}
+
+.tag {
+  color: var(--green2);
+  background: #293d24;
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.mower {
+  text-align: center;
+  padding: 24px 0 16px;
+}
+
+.mower-icon {
+  font-size: 75px;
+  filter: drop-shadow(0 8px 16px #0008);
+}
+
+.mower h2 {
+  margin: 12px 0 5px;
+  font-size: 23px;
+}
+
+.mower p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.metric {
+  background: var(--panel2);
+  border-radius: 13px;
+  padding: 13px 6px;
+  text-align: center;
+}
+
+.metric span {
+  display: block;
+  font-size: 21px;
+  margin-bottom: 6px;
+}
+
+.metric strong {
+  font-size: 15px;
+}
+
+.metric small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+  font-size: 11px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+  margin-top: 19px;
+}
+
+.action {
+  border: 0;
+  border-radius: 13px;
+  padding: 15px 8px;
+  font-weight: bold;
+  color: #10200c;
+  background: var(--green);
+}
+
+.action.stop {
+  background: #344038;
+  color: white;
+  border: 1px solid #48564a;
+}
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 25px 2px 13px;
+}
+
+.section-title h3 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.section-title small {
+  color: var(--muted);
+}
+
+.map {
+  height: 205px;
+  border-radius: 15px;
+  overflow: hidden;
+  position: relative;
+  background-color: #263d2c;
+  background-image:
+    linear-gradient(35deg,transparent 45%,#3b583c 46%,#3b583c 54%,transparent 55%),
+    repeating-linear-gradient(90deg,transparent 0 38px,#ffffff0b 39px 40px);
+}
+
+.lawn {
+  position: absolute;
+  inset: 12px;
+  border: 2px dashed #b6e68a;
+  border-radius: 22px;
+  background: #527d4140;
+}
+
+.lawn:before {
+  content: "";
+  position: absolute;
+  width: 55%;
+  height: 40%;
+  border: 2px solid #c2eaa0;
+  border-radius: 15px;
+  left: 22%;
+  top: 28%;
+}
+
+.pin {
+  position: absolute;
+  left: 48%;
+  top: 44%;
+  font-size: 31px;
+  filter: drop-shadow(0 3px 4px #000);
+}
+
+.map-label {
+  position: absolute;
+  bottom: 14px;
+  left: 17px;
+  font-size: 11px;
+  color: white;
+  background: #111b12cc;
+  padding: 7px 10px;
+  border-radius: 8px;
+}
+
+.weather {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.weather-icon {
+  font-size: 43px;
+}
+
+.weather strong {
+  font-size: 25px;
+}
+
+.weather p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ai-card {
+  background: linear-gradient(135deg,#203b22,#17251a);
+  border-color: #496a36;
+}
+
+.ai-card h3 {
+  margin: 0 0 9px;
+  color: var(--green2);
+}
+
+.ai-card p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #d3dfd1;
+  margin: 0 0 15px;
+}
+
+.ai-button {
+  background: var(--green);
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-weight: bold;
+  color: #10200c;
+}
+
+.menu {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 650px;
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  background: #111813f5;
+  border-top: 1px solid var(--border);
+  padding: 10px 4px max(13px,env(safe-area-inset-bottom));
+  z-index: 5;
+}
+
+.menu button {
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  font-size: 10px;
+  padding: 5px 0;
+}
+
+.menu button span {
+  display: block;
+  font-size: 21px;
+  margin-bottom: 5px;
+}
+
+.menu button.active {
+  color: var(--green);
+}
+
+.notice {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.5;
+  padding: 8px;
+}
+
+@media(max-width:370px) {
+  .metrics { gap: 5px; }
+  .metric { padding: 10px 3px; }
+  .greeting h2 { font-size: 23px; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div class="brand">
+    <div class="logo">🌱</div>
+    <div>
+      <h1>Automower+ AI</h1>
+      <small>SMART GARDEN TECHNOLOGY</small>
+    </div>
+  </div>
+  <div class="avatar">⚙️</div>
+</header>
+
+<section class="greeting">
+  <small>FREITAG · DEIN GARTEN</small>
+  <h2>Willkommen zurück!</h2>
+  <p>Dein intelligenter Gartenassistent.</p>
+</section>
+
+<section class="card">
+  <div class="status-top">
+    <div class="status-label">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">SYSTEM BEREIT</span>
+    </div>
+    <span class="tag">DEMO-MODUS</span>
+  </div>
+
+  <div class="mower">
+    <div class="mower-icon">🤖</div>
+    <h2>Mein Automower</h2>
+    <p id="mowerStatus">Wartet auf Verbindung</p>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <span>🔋</span>
+      <strong>100 %</strong>
+      <small>Akku · Beispieldaten</small>
+    </div>
+    <div class="metric">
+      <span>🌡️</span>
+      <strong>18 °C</strong>
+      <small>Temperatur · Beispiel</small>
+    </div>
+    <div class="metric">
+      <span>🌱</span>
+      <strong>Auto</strong>
+      <small>Mähmodus · Beispiel</small>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="action" onclick="startMower()">▶ Start</button>
+    <button class="action stop" onclick="stopMower()">■ Stopp</button>
+  </div>
+</section>
+
+<div class="section-title">
+  <h3>Live Gartenkarte</h3>
+  <small>VORSCHAU</small>
+</div>
+
+<section class="card">
+  <div class="map">
+    <div class="lawn"></div>
+    <div class="pin">🤖</div>
+    <div class="map-label">Grundstück · Demo-Karte</div>
+  </div>
+</section>
+
+<div class="section-title">
+  <h3>Wetter & Garten</h3>
+  <small>BEISPIELWERTE</small>
+</div>
+
+<section class="card">
+  <div class="weather">
+    <div class="weather-icon">🌤️</div>
+    <div>
+      <strong>18 °C</strong>
+      <p>Leicht bewölkt · Wetter-Demo</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-title">
+  <h3>AI Copilot</h3>
+  <small>INTELLIGENTE HILFE</small>
+</div>
+
+<section class="card ai-card">
+  <h3>✨ Dein Gartenassistent</h3>
+  <p>Ich helfe dir bei Fehlerdiagnosen, Mähzeiten, Wetter und der Optimierung deines Automowers.</p>
+  <button class="ai-button" onclick="aiHelp()">AI Copilot öffnen →</button>
+</section>
+
+<div class="section-title">
+  <h3>Systemfunktionen</h3>
+</div>
+
+<section class="card">
+  <p>🔧 Fehlerdiagnose</p>
+  <p>📅 Mähzeitplanung</p>
+  <p>📊 Betriebsprotokoll</p>
+  <p>🗺️ Grundstücksverwaltung</p>
+  <p>🌦️ Wetterautomatik</p>
+</section>
+
+<p class="notice">
+  Automower+ AI · Version 1.0<br>
+  Demo-Oberfläche – noch keine Verbindung zum echten Mähroboter.
+</p>
+
+</div>
+
+<nav class="menu">
+  <button class="active" onclick="goTo('top',this)">
+    <span>⌂</span>Home
+  </button>
+  <button onclick="goTo('map',this)">
+    <span>🗺️</span>Karte
+  </button>
+  <button onclick="goTo('weather',this)">
+    <span>🌤️</span>Wetter
+  </button>
+  <button onclick="goTo('ai',this)">
+    <span>✨</span>AI Copilot
+  </button>
+  <button onclick="goTo('system',this)">
+    <span>⚙️</span>Mehr
+  </button>
+</nav>
+
+<script>
+function startMower() {
+  document.getElementById("mowerStatus").textContent =
+    "Start angefordert – Demo-Modus";
+  document.getElementById("statusText").textContent =
+    "DEMO: START ANGEFORDERT";
+  document.getElementById("statusDot").style.background =
+    "#f2c94c";
+}
+
+function stopMower() {
+  document.getElementById("mowerStatus").textContent =
+    "Stopp angefordert – Demo-Modus";
+  document.getElementById("statusText").textContent =
+    "DEMO: STOPP ANGEFORDERT";
+  document.getElementById("statusDot").style.background =
+    "#ff6262";
+}
+
+function aiHelp() {
+  alert("Willkommen beim Automower+ AI Copilot! Die KI-Anbindung richten wir als nächsten Entwicklungsschritt ein.");
+}
+
+function goTo(section,button) {
+  const targets = {
+    top: ".greeting",
+    map: ".map",
+    weather: ".weather",
+    ai: ".ai-card",
+    system: ".ai-card + .section-title"
+  };
+  document.querySelector(targets[section]).scrollIntoView({
+    behavior:"smooth",
+    block:"center"
+  });
+  document.querySelectorAll(".menu button").forEach(b =>
+    b.classList.remove("active")
+  );
+  button.classList.add("active");
+}
+</script>
+
+</body>
+</html>
